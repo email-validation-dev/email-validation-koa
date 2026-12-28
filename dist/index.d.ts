@@ -1,0 +1,3 @@
+export { DEFAULT_STOP_STATUSES, type EmailRefusal, type EmailRuleOptions, type EmailValidationOutcome, EU_BASE_URL, MEMO_ENTRIES, MEMO_TTL_S, MESSAGES, type MessageKind, type NotChecked, type NotCheckedReason, STATUSES, STOP_PAUSE_S, type Status, US_BASE_URL, USER_AGENT, type ValidationResult, type WarnLogger, } from './core.ts';
+export { DEFAULT_FIELD, DEFAULT_METHODS, DEFAULT_STATE_KEY, type EmailCheckMiddleware, type EmailCheckOptions, type EmailRefusalBody, type EmailValidationOptions, emailCheck, emailValidation, type KoaContextLike, type KoaNext, type KoaRouterLike, REFUSED_STATUS, refusalBody, UNAVAILABLE_STATUS, } from './koa.ts';
+export { VERSION } from './version.ts';

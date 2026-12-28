@@ -1,0 +1,53 @@
+{
+  "name": "@email-validation/koa",
+  "version": "1.1.4",
+  "description": "Koa middleware that checks the email address of a request with the email-validation.org API before your handler runs, plus a helper for @koa/router.",
+  "keywords": [
+    "koa",
+    "koa-middleware",
+    "koa-router",
+    "middleware",
+    "email",
+    "email-validation",
+    "email-verification",
+    "signup"
+  ],
+  "homepage": "https://email-validation.org/",
+  "author": "Email Validation LLC <support@email-validation.org>",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "peerDependencies": {
+    "koa": "^2.16.4 || ^3.3.1"
+  },
+  "dependencies": {
+    "@email-validation/sdk": "^1.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/email-validation-dev/email-validation-koa.git"
+  },
+  "bugs": {
+    "email": "support@email-validation.org"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
