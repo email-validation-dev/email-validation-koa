@@ -36,15 +36,18 @@ export type KoaNext = () => Promise<unknown>;
 /** The JSON body of a refusal. `did_you_mean` is an address, so personal data: do not log refusals whole. */
 export interface EmailRefusalBody {
     readonly error: {
-        /** `email_<status>`, `email_unavailable` (a check that could not be made, with `failOpen: false`) or `email_not_an_address`. */
+        /**
+         * `email_<status>`, `email_refused` (a `valid` address refused only for its action), `email_unavailable` (a check
+         * that could not be made, with `failOpen: false`) or `email_not_an_address`.
+         */
         readonly code: string;
         /** One of `MESSAGES` (or yours): never the address, the key or our API's own error text. */
         readonly message: string;
         /** The field that was read, or null when `getEmail` picked the value. */
         readonly field: string | null;
-        /** Our status, or null when there is no result. */
+        /** Our status, or null when there is no result or the code is `email_refused`. */
         readonly status: Status | null;
-        /** Our reason (e.g. `no_mailbox`), or null. */
+        /** Our reason (e.g. `no_mailbox`), or null; null too when the code is `email_refused`. */
         readonly reason: string | null;
         /** The API's suggested correction of a likely typo, or null. */
         readonly did_you_mean: string | null;
@@ -118,7 +121,8 @@ export declare function refusalBody(refusal: EmailRefusal, field: string | null)
  *   sent, unless `malformed: 'next'`.
  * - One check per address: every middleware of the package shares the answers of the last ten minutes (500 addresses
  *   at most) and the checks in flight. Make the middleware once (module load), not per request.
- * - Refuses the statuses in `stopStatuses` (only `invalid` by default): 422 with `EmailRefusalBody`, or what `onRefuse`
+ * - Refuses the statuses in `stopStatuses` (only `invalid` by default) and, with `stopOnRemove: true`, every result
+ *   whose action is `remove`, such as a known spam trap: 422 with `EmailRefusalBody`, or what `onRefuse`
  *   answers; `next()` is not called, so your handler does not run.
  * - Fails open: a check that cannot be made (our API slow, down, out of credits, rate limited, a wrong key) lets the
  *   request go on; with `failOpen: false` it is refused with 503 `email_unavailable`.

@@ -54,7 +54,8 @@ export function refusalBody(refusal, field) {
  *   sent, unless `malformed: 'next'`.
  * - One check per address: every middleware of the package shares the answers of the last ten minutes (500 addresses
  *   at most) and the checks in flight. Make the middleware once (module load), not per request.
- * - Refuses the statuses in `stopStatuses` (only `invalid` by default): 422 with `EmailRefusalBody`, or what `onRefuse`
+ * - Refuses the statuses in `stopStatuses` (only `invalid` by default) and, with `stopOnRemove: true`, every result
+ *   whose action is `remove`, such as a known spam trap: 422 with `EmailRefusalBody`, or what `onRefuse`
  *   answers; `next()` is not called, so your handler does not run.
  * - Fails open: a check that cannot be made (our API slow, down, out of credits, rate limited, a wrong key) lets the
  *   request go on; with `failOpen: false` it is refused with 503 `email_unavailable`.

@@ -2,6 +2,15 @@
 
 All notable changes to `@email-validation/koa`. Semantic Versioning.
 
+## [1.2.0] - 2026-12-30
+
+### Added
+
+- `stopOnRemove`: also refuses every address whose result has the action `remove`, whatever its status and whatever
+  `stopStatuses` says. A known spam trap or complainer is `valid` with the action `remove`; the person gets the code
+  `email_refused` and a neutral sentence. An `unknown` result is never refused by it. It is off unless you set it, so
+  an update alone refuses nobody else. To turn it on: `emailCheck({ stopOnRemove: true })`, as the example now does.
+
 ## [1.1.4] - 2026-12-28
 
 - Built with the types of our JavaScript SDK 1.3.0. No change in the code.

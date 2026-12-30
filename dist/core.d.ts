@@ -2,7 +2,7 @@ import { type ValidationResult } from '@email-validation/sdk';
 export type { ValidationResult } from '@email-validation/sdk';
 export declare const US_BASE_URL: string;
 export declare const EU_BASE_URL: string;
-export declare const USER_AGENT = "email-validation-koa/1.1.4 (email-validation-js/1.3.0)";
+export declare const USER_AGENT = "email-validation-koa/1.2.0 (email-validation-js/1.3.0)";
 /** Our five public statuses. */
 export type Status = 'valid' | 'invalid' | 'catch_all' | 'unknown' | 'disposable';
 export declare const STATUSES: readonly Status[];
@@ -66,6 +66,12 @@ export interface EmailRuleOptions {
     baseUrl?: string;
     /** The statuses that refuse the value. Default `['invalid']`; `[]` refuses nothing. */
     stopStatuses?: readonly Status[];
+    /**
+     * Also refuses every result whose action is `remove`, whatever its status and whatever `stopStatuses` says: a known
+     * spam trap or complainer is `valid` with the action `remove`. An `unknown` result is never refused by it. Default
+     * `false`: only `stopStatuses` decides.
+     */
+    stopOnRemove?: boolean;
     /** A check that cannot be made lets the value pass (default `true`); `false` refuses it (`email_unavailable`). */
     failOpen?: boolean;
     /** Seconds our API may spend on the check, 5 to 15. Default 5. */
@@ -86,6 +92,7 @@ export interface EmailRuleConfig {
     readonly apiKey: string | (() => string | undefined) | undefined;
     readonly baseUrl: string | undefined;
     readonly stop: readonly Status[];
+    readonly stopOnRemove: boolean;
     readonly failOpen: boolean;
     readonly timeout: number;
     readonly clientTimeoutMs: number;
@@ -95,13 +102,16 @@ export interface EmailRuleConfig {
 }
 /** What a refused value carries: the sentence and our facts, never the address or the key. */
 export interface EmailRefusal {
-    /** `email_<status>` or `email_unavailable` (a check that could not be made, with `failOpen: false`). */
+    /**
+     * `email_<status>`, `email_refused` (a `valid` address refused only for its action) or `email_unavailable` (a check
+     * that could not be made, with `failOpen: false`).
+     */
     readonly code: string;
     /** One of `MESSAGES` (or yours). */
     readonly message: string;
-    /** The result's status, or null when there is no result. */
+    /** The result's status, or null when there is no result or the code is `email_refused`. */
     readonly status: Status | null;
-    /** The result's reason (e.g. `no_mailbox`), or null. */
+    /** The result's reason (e.g. `no_mailbox`), or null; null too when the code is `email_refused`. */
     readonly reason: string | null;
     /** The API's suggested correction of a likely typo, or null: an address, so personal data. */
     readonly didYouMean: string | null;

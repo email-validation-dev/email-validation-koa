@@ -89,6 +89,9 @@ export function configure(o, where) {
         }
         stop = Object.freeze([...new Set(list)]);
     }
+    if (own(o, 'stopOnRemove') && typeof o.stopOnRemove !== 'boolean') {
+        typeError(where, 'stopOnRemove must be true or false');
+    }
     if (own(o, 'failOpen') && typeof o.failOpen !== 'boolean')
         typeError(where, 'failOpen must be true or false');
     const timeout = own(o, 'timeout') ? o.timeout : 5;
@@ -135,6 +138,7 @@ export function configure(o, where) {
         apiKey: own(o, 'apiKey') ? o.apiKey : undefined,
         baseUrl: own(o, 'baseUrl') ? (allowedOrigin(o.baseUrl) ?? undefined) : undefined,
         stop,
+        stopOnRemove: own(o, 'stopOnRemove') ? o.stopOnRemove : false,
         failOpen: own(o, 'failOpen') ? o.failOpen : true,
         timeout,
         clientTimeoutMs,
@@ -173,7 +177,7 @@ function env(name) {
  * What every check of this package shares, whichever middleware makes it: the answers of the last ten minutes (500
  * addresses at most), the checks in flight and the pause after a 429, 503, 401 or 402. The memo and the checks in
  * flight are keyed by origin, key, the API timeout and the address, the pause by origin and key, so two middlewares on
- * one route send one request for one address, and one account's answers or pause never reach another. What a check decides from an answer (`stopStatuses`, `failOpen`) stays each checker's own.
+ * one route send one request for one address, and one account's answers or pause never reach another. What a check decides from an answer (`stopStatuses`, `stopOnRemove`, `failOpen`) stays each checker's own.
  */
 class SharedChecks {
     memo = new Map();
@@ -227,7 +231,10 @@ export class Checker {
         }
         if ('result' in sent) {
             const r = sent.result;
-            const stopped = this.config.stop.includes(r.status) && !(r.status === 'unknown' && OUR_SIDE_REASONS.includes(r.reason));
+            const { stop, stopOnRemove } = this.config;
+            const stopped = (stop.includes(r.status) && !(r.status === 'unknown' && OUR_SIDE_REASONS.includes(r.reason))) ||
+                // an answer without an action, or with one we do not know, is never refused for it; nor is an unknown result
+                (stopOnRemove && r.action === 'remove' && r.status !== 'unknown');
             return Object.freeze({ checked: true, stopped, result: r, notChecked: null });
         }
         return notChecked(sent.why, sent.details, !this.config.failOpen);
@@ -503,11 +510,13 @@ export function refusalFor(cfg, outcome) {
         return null;
     const r = outcome.result;
     const kind = r ? r.status : 'unavailable';
+    // a valid address refused only for its action: the answer says neither (`outcome.result` has both, for your code)
+    const actionOnly = kind === 'valid' && !cfg.stop.includes('valid');
     return Object.freeze({
-        code: `email_${kind}`,
+        code: actionOnly ? 'email_refused' : `email_${kind}`,
         message: cfg.messages[kind],
-        status: r ? r.status : null,
-        reason: r && typeof r.reason === 'string' ? r.reason : null,
+        status: r && !actionOnly ? r.status : null,
+        reason: r && !actionOnly && typeof r.reason === 'string' ? r.reason : null,
         didYouMean: r && typeof r.did_you_mean === 'string' ? r.did_you_mean : null,
         requestId: r ? (typeof r.request_id === 'string' ? r.request_id : null) : (outcome.notChecked?.requestId ?? null),
     });

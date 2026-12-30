@@ -13,13 +13,14 @@ import { emailCheck } from '@email-validation/koa';
 const app = new Koa();
 app.use(bodyParser());
 const router = new Router();
-router.post('/signup', emailCheck(), async (ctx) => {
+router.post('/signup', emailCheck({ stopOnRemove: true }), async (ctx) => {
   ctx.body = await createAccount(ctx.request.body);
 });
 app.use(router.routes());
 ```
 
-- **Blocks only a definite `invalid` by default** (`stopStatuses` to refuse more, `[]` to refuse nothing).
+- **Blocks only a definite `invalid` by default** (`stopStatuses` to refuse more, `[]` to refuse nothing;
+  `stopOnRemove: true` also refuses known spam traps and complainers).
 - **Fails open:** if our API is slow, down, out of credits or rate limited, or the key is wrong, the request goes on
   and one warning line (codes and request ids only) is logged. `failOpen: false` answers 503 instead.
 - **One request per address:** every middleware of the package shares the answers of the last ten minutes (500
@@ -97,7 +98,7 @@ requests (`methods` to change them) to `paths` (every route of the router by def
 
 ```js
 const account = new Router({ prefix: '/account' });
-emailValidation(account, { paths: ['/signup', '/email'] }); // before the routes it checks
+emailValidation(account, { paths: ['/signup', '/email'], stopOnRemove: true }); // before the routes it checks
 account.post('/signup', signup);
 account.patch('/email', changeEmail);
 account.get('/signup', signupForm); // GET: not checked
@@ -124,6 +125,7 @@ never its value.
 | `apiKey`        | `EV_API_KEY`                | Your secret key, or a function that returns it (read on each check).           |
 | `baseUrl`       | `EV_BASE_URL`, else the US  | `US_BASE_URL` or `EU_BASE_URL` (EU data residency, the same key). `EV_BASE_URL` is read from `process.env` only: when the key comes from another place, pass `baseUrl: EU_BASE_URL` beside `apiKey` for the EU. An `EV_BASE_URL` that is set but empty or blank sends nothing (`base_url_empty`, and `failOpen` decides), never the US default. |
 | `stopStatuses`  | `['invalid']`               | The statuses that refuse: `valid`, `invalid`, `catch_all`, `unknown`, `disposable`. |
+| `stopOnRemove` | `false` | `true`, as in the example above, also refuses every result with the action `remove`, whatever its status and whatever `stopStatuses` says: a known spam trap or complainer is `valid` with `remove`. The answer has the code `email_refused`, and `status` and `reason` are null. An `unknown` result is never refused by it. |
 | `failOpen`      | `true`                      | `false`: a check that cannot be made refuses (`email_unavailable`, 503).       |
 | `timeout`       | `5`                         | Seconds our API may spend on the check, 5 to 15.                               |
 | `clientTimeout` | `8` (or `timeout` + 3)      | Seconds to wait for our whole answer, 0.001 to 60 (whole milliseconds, 1 to 60000). |

@@ -1,6 +1,6 @@
 {
   "name": "@email-validation/koa",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "description": "Koa middleware that checks the email address of a request with the email-validation.org API before your handler runs, plus a helper for @koa/router.",
   "keywords": [
     "koa",
@@ -12,7 +12,7 @@
     "email-verification",
     "signup"
   ],
-  "homepage": "https://email-validation.org/",
+  "homepage": "https://email-validation.org/docs/guides/koa/",
   "author": "Email Validation LLC <support@email-validation.org>",
   "license": "MIT",
   "type": "module",
