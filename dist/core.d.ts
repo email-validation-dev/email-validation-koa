@@ -2,7 +2,7 @@ import { type ValidationResult } from '@email-validation/sdk';
 export type { ValidationResult } from '@email-validation/sdk';
 export declare const US_BASE_URL: string;
 export declare const EU_BASE_URL: string;
-export declare const USER_AGENT = "email-validation-koa/1.2.0 (email-validation-js/1.3.0)";
+export declare const USER_AGENT = "email-validation-koa/1.2.1 (email-validation-js/1.3.1)";
 /** Our five public statuses. */
 export type Status = 'valid' | 'invalid' | 'catch_all' | 'unknown' | 'disposable';
 export declare const STATUSES: readonly Status[];
