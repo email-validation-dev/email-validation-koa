@@ -2,6 +2,14 @@
 
 All notable changes to `@email-validation/koa`. Semantic Versioning.
 
+## [1.2.3] - 2026-12-31
+
+- Built with the types of our JavaScript SDK 1.3.2. No change in the code.
+
+## [1.2.2] - 2026-12-31
+
+- Security fixes. Please update to 1.2.2.
+
 ## [1.2.1] - 2026-12-31
 
 - Built with the types of our JavaScript SDK 1.3.1. No change in the code.
